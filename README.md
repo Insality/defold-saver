@@ -26,10 +26,10 @@
 
 Open your `game.project` file and add the following line to the dependencies field under the project section:
 
-**[Saver](https://github.com/Insality/defold-saver/archive/refs/tags/8.zip)**
+**[Saver](https://github.com/Insality/defold-saver/archive/refs/tags/11.zip)**
 
 ```
-https://github.com/Insality/defold-saver/archive/refs/tags/8.zip
+https://github.com/Insality/defold-saver/archive/refs/tags/11.zip
 ```
 
 After that, select `Project ▸ Fetch Libraries` to update [library dependencies]((https://defold.com/manuals/libraries/#setting-up-library-dependencies)). This happens automatically whenever you open a project so you will only need to do this if the dependencies change without re-opening the project.
@@ -178,6 +178,7 @@ saver.get_save_version()
 saver.set_logger(logger)
 saver.get_current_game_project_folder()
 saver.before_save_callback = function() "Called before saver saves data" end
+saver.after_save_callback = function(is_saved, save_name) "Called after saver writes the save file" end
 ```
 
 ### API Reference
@@ -250,6 +251,20 @@ For any issues, questions, or suggestions, please [create an issue](https://gith
 
 ### **V8**
 - Fix save path filenames by replacing `\`, `/`, and `:` with `_` for Windows compatibility
+
+### **V9**
+- Protect from double migrations in case of switch old-new client
+
+### **V10**
+- `saver.load_game_state` now checks the game version and updates `last_game_version`. Before it was done only in `saver.init`, so games that load the save manually never updated it
+
+### **V11**
+- Add `saver.after_save_callback(is_saved, save_name)`. Called after each game state save with the file write result, so the game knows the save is on disk
+- A failed JSON encode no longer clears the previous save file. The save returns `false` instead of an error
+- A failed file write or close (no free space for example) returns `false`. Before the save reported success
+- HTML5: a failed local storage write returns `false`. Before the save reported success
+- An error in a save callback no longer stops the autosave timer
+- Faster Lua format encode: one string concat instead of a new string per value
 
 </details>
 
